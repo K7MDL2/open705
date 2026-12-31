@@ -130,6 +130,54 @@ def t_usb_if():
 
 
 @test
+def t_mod_input():
+    """CI-V DATA OFF / DATA modulation sources and menu state stay synchronized."""
+    s, p, a1 = session(); bad = []
+    voice = (0x1A, 0x05, 0x01, 0x18)
+    data = (0x1A, 0x05, 0x01, 0x19)
+    ok(q(s, a1, civ(*voice)) == ans(*voice, 0), "default voice source", bad)
+    ok(q(s, a1, civ(*data)) == ans(*data, 1), "default data source", bad)
+    ok(q(s, a1, civ(*voice, 1)) == FB and q(s, a1, civ(*data, 0)) == FB, "set sources", bad)
+    s.run_for(0.3)
+    ok(q(s, a1, civ(*voice)) == ans(*voice, 1) and q(s, a1, civ(*data)) == ans(*data, 0), "read sources", bad)
+    ok("rad_mod_voice" in s.syms and "rad_mod_data" in s.syms
+       and s.u32("rad_mod_voice") == 1 and s.u32("rad_mod_data") == 0, "menu state after CI-V", bad)
+    for item in (voice, data):
+        for value in (2, 3, 4):
+            ok(q(s, a1, civ(*item, value)) == FA, "unsupported source %s %d" % (item, value), bad)
+        ok(q(s, a1, civ(*item, 0, 0)) == FA, "invalid source length", bad)
+    ok(q(s, a1, civ(*voice)) == ans(*voice, 1) and q(s, a1, civ(*data)) == ans(*data, 0), "refusals changed sources", bad)
+    clean(s, bad)
+    return bad
+
+
+@test
+def t_mod_menu():
+    """Menu changes reach CI-V, and CI-V changes appear in the menu."""
+    import uirig as U
+    s, p, a1 = session(); bad = []
+    voice = (0x1A, 0x05, 0x01, 0x18)
+    data = (0x1A, 0x05, 0x01, 0x19)
+    def pick(index, choice):
+        U.open_menu_item(s, 2, index)
+        rows = U.rows(s)
+        ok(U.screen(s) == "CHOICE" and any("MIC" in row for row in rows)
+           and any("USB" in row for row in rows), "source choices %r" % rows, bad)
+        U.tap(s, *U.list_row(choice)); U.tap(s, *U.CHOICE_OK)
+        U.tap(s, *U.KEYS6[0]); U.tap(s, *U.KEYS6[0]); s.run_for(0.5)
+    pick(43, 1)
+    pick(44, 0)
+    ok(q(s, a1, civ(*voice)) == ans(*voice, 1) and q(s, a1, civ(*data)) == ans(*data, 0),
+       "menu changes not reflected by CI-V", bad)
+    ok(q(s, a1, civ(*voice, 0)) == FB, "CI-V voice MIC", bad)
+    s.run_for(0.5)
+    U.open_menu_item(s, 2, 43)
+    ok(s.u32("rad_mod_voice") == 0, "CI-V change not reflected in menu state", bad)
+    clean(s, bad)
+    return bad
+
+
+@test
 def t_mode_data_burst():
     """A mode and DATA command in one serial burst must use the new mode."""
     s, p, a1 = session(); bad = []

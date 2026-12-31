@@ -244,7 +244,7 @@ The format is `1A 05 <hi> <lo>` (the item number as 2 BCD bytes). A read has no 
 | 0114, 0115 | WLAN AF/IF output, AF SQL [7] | FA | NOFN (no WLAN audio: RS-BA1 protocol not implemented, section 1) |
 | 0116 | MOD Input > USB MOD level [8] | **S** | key txusbmod (RAM): 0000..0255 = 0..100 % |
 | 0117 | WLAN MOD level [8] | FA | NOFN (as 0114) |
-| 0118, 0119 | DATA OFF MOD, DATA MOD source [8] | FA | NOMAP: the data modes always modulate from USB, the voice modes from the microphone (no source choice) |
+| 0118, 0119 | DATA OFF MOD, DATA MOD source [8] | **S** | `00` MIC, `01` USB; defaults MIC for voice and USB for data. Stored independently and shared with MENU > Receiver. `02` MIC+USB and `03` WLAN are not implemented and return FA. A change applies on the next key-up. |
 | 0120, 0121, 0123, 0124 | SEND output HF / 50 / 144 / 430 [8] | FA | NOMAP: open705 has one SEND output switch for every band (MENU > Receiver > SEND output) |
 | 0125..0127 | USB SEND, USB keying CW / RTTY (DTR / RTS) [8] | FA | NOFN: open705 keys only by CI-V `1C 00` and the API, never by DTR / RTS (Linux raises RTS at open) |
 | 0128..0130 | external keypad voice / keyer / RTTY [8] | FA | NOFN |

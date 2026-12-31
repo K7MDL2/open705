@@ -128,7 +128,7 @@ int  ext_console(const char *arg, char *o, int cap);            /* `ext ...` */
 /* 20261223v04: the CI-V keys (settings store, MENU > System / Bluetooth / Transverters): civaddr 1..223 (default 164 = A4h), civtrv 0 / 1
  * (transceive, default 1 = stock ON), civecho 0 / 1 (USB echo back, default 0), btecho 0 / 1 (Bluetooth SPP echo back, default 0), civxvrf
  * 0 / 1 (the frequency CI-V reports on an active TRV band: 0 IF = the radio dial, default; 1 RF = the transverter frequency) */
-struct civ_cfg { uint8_t addr, trv, echo, btecho, xvrf, dgpush; };   /* (dgpush: civdgpush 0 / 1, default 0 - new decode lines sent unsolicited) */
+struct civ_cfg { uint8_t addr, trv, echo, btecho, xvrf, dgpush, modvoice, moddata; };
 extern struct civ_cfg civ_cfg;
 void civ_start(struct ext_sess *s);                             /* a CI-V session begins (defaults) */
 void civ_rx(struct ext_sess *s, const uint8_t *b, int n);       /* bytes of the session */
