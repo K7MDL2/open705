@@ -239,7 +239,8 @@ The format is `1A 05 <hi> <lo>` (the item number as 2 BCD bytes). A read has no 
 | 0090..0102 | DV set: standby beep, auto reply, DV data TX, fast data, GPS speed, TX delay, digital monitor, repeater set, auto detect, RX record, BK, EMR, EMR AF [7] | FA | DV |
 | 0103..0106 | QSO / RX log, CSV format [7] | FA | NOFN |
 | 0107, 0108 | SP jack function, phones level [7] | FA | NOFN |
-| 0109..0113 | USB AF/IF output select, AF level, AF SQL, beep / speech, IF level [7] | FA | NOMAP: open705's USB audio path has no AF / IF selection and no separate output level setting |
+| 0109 | USB AF/IF output select [7] | S | `00` AF (default), `01` 12 kHz IF; RAM only, restored across RX restart. Writes while RX is stopped or TX owns the DSP, or IF on an unsupported DSP, return FA. WFM falls back to AF; selected IF is silent while transmitting. See `BANDWIDTH.md` section 10 for hardware observations and limitations. |
+| 0110..0113 | USB AF level, AF SQL, beep / speech, IF level [7] | FA | NOMAP: no separate USB output level or squelch settings |
 | 0114, 0115 | WLAN AF/IF output, AF SQL [7] | FA | NOFN (no WLAN audio: RS-BA1 protocol not implemented, section 1) |
 | 0116 | MOD Input > USB MOD level [8] | **S** | key txusbmod (RAM): 0000..0255 = 0..100 % |
 | 0117 | WLAN MOD level [8] | FA | NOFN (as 0114) |

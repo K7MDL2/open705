@@ -125,7 +125,7 @@ static const uint16_t thml_level[5] = { 0, 371, 531, 598, 1023 };
 uint8_t tx_mon_keyed;                       /* v05: 0 = no monitor batch while keyed (default; global: the tests turn it on) */
 static uint32_t dsp_ms = DSP_MS;            /* v05: the word-00 refresh period (50 .. 600 ms; < DSP_DEAD) */
 #define FPGA_T_CRC 0x9565D86Du              /* 20261219v07: FPGA OWN22AT (RDS + wide IQ + DV boot buffer); OWN19T de6d816b until 20261218v48; 20261218v33: FPGA OWN19T (OWN18T + RDS in WFM); OWN18T 1b367ea5 until v31 */
-#define DSP_T_CRC  0x8710A103u              /* 20261225 (issue 12): IF-DSP 27E (27C + CESSB, 7E 0E); c5641862 (27C) until 20261225v49; 20261225 (issue 7): IF-DSP 27C (27A + the recorder, 7E 0C bit 1); 5891b3d8 (27A) until 20261224v02; 20261219v12: IF-DSP 27A (25W + apath.inc); 25W c6861a06 until 20261219v11; 20261219v07: IF-DSP 25W (25U + wide.inc + tone squelch); 25U 1f87abe6 until 20261218v48; 20261218v17: IF-DSP 25U (25S + the 0x18 codec board variant); 20261218v13: IF-DSP 25S (FM atan2 + 300 Hz high-pass; c07758f4 20261217v09) (25Q e6370b05 until 20261217v03, 25O efa5ecde until 20261216v06, 25M 8eea9fd0 until 20261216v04, 25K affb6392 until 20261216v01, 25I 44a05e86 until 20261215v06, 25G 329be144 until 20261215v05, 25E 0d75a902 until 20261215v03, 25C a1a8a965 until 20261215v02, 25A 85ee8cc8 until 20261215v01, 23Y 8b79e0eb until v22, 23W c6077d6f until v21, 23U 12936d7e until v20, 23S 7fe538cb until v19, 23Q e695e681 until v18, 23O dab908f7 until v17, 23K 2d8a136f until v15) */
+#define DSP_T_CRC  IMG_DSP_USBIF_CRC         /* IF-DSP 27M */
 #define W_RX  0x00400902u
 #define W_TX2 0x00800902u
 #define W_TX3 0x00800912u
@@ -1253,7 +1253,7 @@ static int ready(char *why, int cap)        /* the checks before arming and befo
     if (S.capblk) { snprintf_(why, cap, "TX blocked: transverter profile power limit 0"); return O705_TXR_BAND; }   /* 20261219: txcapx=block, every source */
     if (!rx_running() || !ifd_alive()) { snprintf_(why, cap, "the receiver is not running"); return O705_TXR_STATE; }
     { int pg = pmr_gate(vfo_tx_hz(), why, cap); if (pg) return pg; }          /* 20261218: PMR446 blocked unless txpmr=1 (pmr_gate above) */
-    if (img_fpga_crc_seen != FPGA_T_CRC || img_dsp_crc_seen != DSP_T_CRC) { snprintf_(why, cap, "the running FPGA %08x / IF-DSP %08x is not the TX pair OWN22AT + 27E", img_fpga_crc_seen, img_dsp_crc_seen); return O705_TXR_DSP; }
+    if (img_fpga_crc_seen != FPGA_T_CRC || img_dsp_crc_seen != DSP_T_CRC) { snprintf_(why, cap, "the running FPGA %08x / IF-DSP %08x is not the TX pair OWN22AT + 27M", img_fpga_crc_seen, img_dsp_crc_seen); return O705_TXR_DSP; }
     if (!hmi_sub_ok || sub_link_dead() || sub_fw_open != 1 || rx_sub_version() < SUB_OPEN_V2) {     /* 20261218v13: cached (rx.c) */ snprintf_(why, cap, "the sub-CPU is not the open firmware 2.00 or later"); return O705_TXR_SUBCPU; }
     caps = rx_caps_bits();
     if (caps >= 0 && !(caps & 2)) { snprintf_(why, cap, "the IF-DSP reports no transmit (7E 00 caps %04x)", (unsigned)caps); return O705_TXR_DSP; }

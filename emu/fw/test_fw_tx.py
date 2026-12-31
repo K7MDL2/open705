@@ -281,6 +281,23 @@ def t_txboot():
 
 
 @test
+def t_image_guard():
+    """Only the currently approved IF-DSP image may be used for transmit."""
+    s, p = session(); bad = []
+    enable(p)
+    crc_addr = s.syms["img_dsp_crc_seen"]
+    approved = s.m.mem(crc_addr, 4)
+    s.m.uc.mem_write(crc_addr, struct.pack("<I", 0xDFE72C14))
+    st, d, _ = arm(p)
+    ok(st == F.EDENIED and d == TXR["DSP"], "ARM with previous DSP image: %s %s" % (st, d), bad)
+    ok(not bit23_words(s) and not sctxs(s), "transmit occurred with previous DSP image", bad)
+    s.m.uc.mem_write(crc_addr, approved)
+    st, d, _ = arm(p)
+    ok(st == F.OK, "ARM with approved DSP image: %s %s" % (st, d), bad)
+    return bad
+
+
+@test
 def t_refused():
     """TX not enabled (default after power-on) / not armed / not the TUNE mode: refused with the reason (v19: outside the standard
     bands NOT refused - ARM OK with the warning flag O705_TXF_OUTBAND in EV_TX_STATE);

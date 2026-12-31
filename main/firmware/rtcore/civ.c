@@ -208,6 +208,10 @@ static int set05(struct ext_sess *s, unsigned item, const uint8_t *d, int dn, ui
 {
     int v, x;
     switch (item) {
+    case 109:                                                                         /* USB AF/IF output select */
+        if (!dn) { o[0] = (uint8_t)rx_usb_if_get(); return 1; }
+        if (dn != 1 || d[0] > 1 || !ctrl(s)) return -1;
+        return rx_usb_if_set(d[0]) == O705_OK ? 0 : -1;
     case 34:                                                                          /* Auto Power OFF: 00 OFF, 01 30 .. 04 120 min */
         if (!dn) { x = idx(t_apo, 5, akey("apo")); if (x < 0) return -1; o[0] = bcd((unsigned)x); return 1; }
         if (dn != 1 || (v = unbcd(d[0])) < 0 || v > 4) return -1;

@@ -102,6 +102,34 @@ def t_reads():
 
 
 @test
+def t_usb_if():
+    """USB AF/IF SET item, invalid values, unsupported DSP and receiver restart."""
+    s, p, a1 = session(); bad = []
+    item = (0x1A, 0x05, 0x01, 0x09)
+    def read(): return q(s, a1, civ(*item))
+    def write(*v): return q(s, a1, civ(*item, *v))
+    ok(read() == ans(*item, 0), "default USB AF", bad)
+    mark = len(s.board.dspfpga.words)
+    ok(write(1) == FB and read() == ans(*item, 1), "select USB IF", bad)
+    ok(0x7E0F0001 in s.board.dspfpga.words[mark:], "IF DSP command missing", bad)
+    mark = len(s.board.dspfpga.words)
+    ok(write(2) == FA and write(1, 0) == FA and read() == ans(*item, 1), "invalid values", bad)
+    ok(not any(w >> 16 == 0x7E0F for w in s.board.dspfpga.words[mark:]), "invalid value reached DSP", bad)
+    ok(p.call(F.RX_STOP, t=0.3)[0] == F.OK, "stop RX", bad)
+    ok(write(0) == FA and read() == ans(*item, 1), "write while RX stopped", bad)
+    mark = len(s.board.dspfpga.words)
+    ok(p.call(F.RX_START, t=0.5, limit=120)[0] == F.OK, "restart RX", bad)
+    ok(0x7E0F0001 in s.board.dspfpga.words[mark:] and read() == ans(*item, 1), "IF not restored", bad)
+    ok(write(0) == FB and read() == ans(*item, 0), "return to AF", bad)
+    s.m.uc.mem_write(s.syms["img_dsp_crc_seen"], struct.pack("<I", 0xC56BCD3C))
+    mark = len(s.board.dspfpga.words)
+    ok(write(1) == FA and read() == ans(*item, 0), "unsupported DSP accepted IF", bad)
+    ok(0x7E0F0001 not in s.board.dspfpga.words[mark:], "unsupported DSP received IF command", bad)
+    clean(s, bad)
+    return bad
+
+
+@test
 def t_sets():
     """sets: 05 7.1 MHz (RT-core tuned there), 06 03 01 = CW FIL1, 06 01 = USB, 1A 06 01 01 = USB-D (EV_STATE mode 11), 26 00 read
     01 01 01, 25 00 set 7.075 MHz, 14 0A 0128 kept (read back), 0F 00 / 07 00 FB, 0F 01 / 06 99 / 05 bad BCD -> FA; another session
