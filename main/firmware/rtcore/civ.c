@@ -313,8 +313,11 @@ static int civ2api(int c, int data)
 static int set_mode_v(struct ext_sess *s, int api, int fil, int vfo)
 {
     struct o705_set_mode m = { (uint8_t)api, (uint8_t)fil, { (uint8_t)vfo, 0 } };
+    int st;
     if (api < 0 || fil < 1 || fil > 3 || !ctrl(s)) return O705_EDENIED;
-    return cmd(s, O705_MSG_SET_MODE, &m, sizeof m, 0);
+    st = cmd(s, O705_MSG_SET_MODE, &m, sizeof m, 0);
+    if (st == O705_OK && !vfo) ext_note_mode(m.mode, m.filter);
+    return st;
 }
 static int set_mode(struct ext_sess *s, int api, int fil) { return set_mode_v(s, api, fil, 0); }
 static int set_freq_v(struct ext_sess *s, long hz, int vfo)

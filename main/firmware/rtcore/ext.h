@@ -114,6 +114,7 @@ const struct api_port *ext_tx_owner(void);                      /* NULL = nobody
 /* the latest RT-core state seen in rt_event (the CI-V engine answers from it) */
 struct o705_state; struct o705_meter; struct o705_tx_state;
 const struct o705_state *ext_last_state(void);                  /* NULL = no EV_STATE yet */
+void ext_note_mode(uint8_t mode, uint8_t filter);
 const struct o705_meter *ext_last_meter(void);                  /* NULL = no EV_METER yet */
 int  ext_lease(struct ext_sess *s, int ctrl, uint32_t ttl_ms);  /* take (ctrl 1) / give back (0) the control lease: an O705_* status
                                                                  * (EDENIED without EXT_POL_CTRL, EBUSY: another session holds it) */

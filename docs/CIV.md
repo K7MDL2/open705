@@ -165,7 +165,7 @@ FA reasons:
 | 1A | 03 | IF filter width [5, 19] | FA | NOMAP: FIL1..3 have fixed widths per mode; there is no per-filter width setting over the API |
 | 1A | 04 | AGC time constant [5, 19] | FA | NOMAP: AGC FAST / MID / SLOW presets, no time constant |
 | 1A | 05 | SET items [5-14] | see section 5 | 21 of 360 items supported, 339 FA |
-| 1A | 06 | data mode with filter [14, 21] | S | USB-D / LSB-D / AM-D / FM-D |
+| 1A | 06 | data mode with filter [14, 21] | S | USB-D / LSB-D / AM-D / FM-D; uses the selected-VFO mode, including immediately after a mode command |
 | 1A | 07 / 08 | NTP access, NTP result [14] | FA | NOMAP: MENU > Time > NTP: sync now is an action without a stock-form status |
 | 1A | 09 | OVF indicator [14] | FA | NOMAP (as 15 07) |
 | 1A | 0A | share pictures [14] | FA | DV |

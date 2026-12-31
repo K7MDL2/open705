@@ -130,6 +130,37 @@ def t_usb_if():
 
 
 @test
+def t_mode_data_burst():
+    """A mode and DATA command in one serial burst must use the new mode."""
+    s, p, a1 = session(); bad = []
+    def burst(first, second, want_replies, mode, label):
+        a1.write(first + second)
+        t_end = s.m.t() + 0.3
+        s.h.pump(lambda: (a1.poll_in() or True) and s.m.t() >= t_end, insns=4_000_000_000, chunk=2000)
+        while a1.poll_in(): pass
+        replies = bytes(a1.rxbuf); a1.rxbuf.clear()
+        st = rxrig.app_state(s)
+        ok(replies == want_replies, "%s replies %s" % (label, replies.hex()), bad)
+        ok(st["mode"] == mode, "%s state %s" % (label, st), bad)
+
+    ok(q(s, a1, civ(0x06, 0x05, 0x01)) == FB, "initial FM", bad)
+    s.run_for(0.3)
+    ok(rxrig.app_state(s)["mode"] == 5, "initial mode is FM", bad)
+    burst(civ(0x06, 0x01, 0x01), civ(0x1A, 0x06, 0x00, 0x01), FB + FB, 1, "FM to USB")
+    burst(civ(0x06, 0x02, 0x01), civ(0x1A, 0x06, 0x01, 0x01), FB + FB, 12, "USB to AM-D")
+    burst(civ(0x06, 0x99, 0x01), civ(0x1A, 0x06, 0x00, 0x01), FA + FB, 2, "rejected mode")
+    burst(civ(0x26, 0x01, 0x03, 0x00, 0x01), civ(0x1A, 0x06, 0x01, 0x01), FB + FB, 12, "unselected VFO")
+    ok(q(s, a1, civ(0x26, 0x01)) == ans(0x26, 0x01, 0x03, 0x00, 0x01), "unselected VFO mode", bad)
+    ok(p.call(F.SET_MODE, F.mode(5, 2))[0] == F.OK, "local FM", bad)
+    s.run_for(0.3)
+    ok(q(s, a1, civ(0x1A, 0x06, 0x01, 0x01)) == FB, "DATA after local change", bad)
+    s.run_for(0.3)
+    ok(rxrig.app_state(s)["mode"] == 13, "local FM followed by FM-D", bad)
+    clean(s, bad)
+    return bad
+
+
+@test
 def t_sets():
     """sets: 05 7.1 MHz (RT-core tuned there), 06 03 01 = CW FIL1, 06 01 = USB, 1A 06 01 01 = USB-D (EV_STATE mode 11), 26 00 read
     01 01 01, 25 00 set 7.075 MHz, 14 0A 0128 kept (read back), 0F 00 / 07 00 FB, 0F 01 / 06 99 / 05 bad BCD -> FA; another session
